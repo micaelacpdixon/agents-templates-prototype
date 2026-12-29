@@ -1,0 +1,119 @@
+/* The frame around the prototype. Not part of the product.
+   Same controls as the widgets prototype, on the smoked glass of the reaction bar. */
+@font-face { font-family: Gilroy; src: url('../fonts/3de40576-a960-483a-a3ab-a1743e3c4ba6.woff2') format('woff2'); font-weight: 500; }
+@font-face { font-family: Gilroy; src: url('../fonts/eae6e1ea-9319-406c-a3de-00431f8f03f4.woff2') format('woff2'); font-weight: 600; }
+
+:root {
+  --text: #fff; --text-2: #b8b8bd; --page: #000; --line: rgb(255 255 255 / 15%); --shine: rgb(255 255 255 / 16%);
+  --glass: rgb(46 46 50 / 52%); --glass-hover: rgb(74 74 80 / 60%); --sheen: linear-gradient(to right, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%), rgb(255 255 255 / 1.2%));
+  --panel: rgb(26 26 29 / 78%); --picked: #fff; --picked-text: #000; --frame: #0d0d0d; --shadow: 0 16px 48px rgb(0 0 0 / 50%);
+  --glow: radial-gradient(44% 150px at 16% 0, rgb(255 71 255 / 26%), transparent), radial-gradient(40% 150px at 84% 0, rgb(120 70 255 / 34%), transparent), radial-gradient(50% 130px at 74% 100%, rgb(255 71 255 / 20%), transparent);
+  --enter: cubic-bezier(0.16, 1, 0.3, 1); --fade: cubic-bezier(0.4, 0, 0.2, 1);
+  --bar: 64px; --gap: 16px;
+}
+html.light {
+  --text: #111; --text-2: #55555c; --page: #f0eef3; --line: rgb(0 0 0 / 10%); --shine: rgb(255 255 255 / 90%);
+  --glass: rgb(255 255 255 / 58%); --glass-hover: rgb(255 255 255 / 86%); --sheen: linear-gradient(to right, rgb(255 255 255 / 60%), rgb(255 255 255 / 10%));
+  --panel: rgb(255 255 255 / 82%); --picked: #161616; --picked-text: #fff; --frame: #fff; --shadow: 0 16px 48px rgb(40 20 60 / 18%);
+}
+html.dark { color-scheme: dark; }
+html.light { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: var(--glow), var(--page); color: var(--text); font: 500 14px/20px Gilroy, system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible, label:has(:focus-visible) { outline: 2px solid #ff47ff; outline-offset: 2px; }
+
+.glass { background: var(--sheen), var(--glass); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--shine); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
+/* Which agent, which screen, which visit. */
+#controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: var(--bar); padding: 0 var(--gap); }
+.where, .tools, .hops { display: flex; align-items: center; gap: 8px; }
+.tools { justify-content: flex-end; }
+.picker { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+.picker { padding-inline-start: 6px; font-size: 16px; }
+.picker img { width: 28px; height: 28px; }
+.picker svg { flex: none; transition: transform 180ms var(--enter); }
+body:has(#agents:popover-open) .picker svg { transform: rotate(180deg); }
+.hops { gap: 4px; color: var(--text-2); }
+#agent-count { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.round { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.dark .moon, .light .sun { display: none; }
+.picker, .round { transition: transform 120ms var(--enter), background-color 160ms linear; }
+.picker:active, .round:active { transform: scale(0.96); }
+
+.switch { position: relative; flex: none; display: flex; align-items: center; height: 40px; padding: 3px; border-radius: 20px; }
+.switch label { position: relative; display: grid; place-items: center; height: 34px; min-width: 34px; padding: 0 14px; border-radius: 17px; color: var(--text-2); white-space: nowrap; cursor: pointer; transition: color 160ms linear; }
+.switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.switch span { pointer-events: none; }
+.switch i { font-style: normal; }
+.switch label:has(:checked) { color: var(--picked-text); }
+.switch .pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--pill-width, 0); border-radius: 17px; background: var(--picked); transform: translateX(var(--pill-left, 0)); transition: transform 320ms var(--enter), width 320ms var(--enter); }
+.switch.is-still .pill { transition: none; }
+.tools .switch label { padding: 0 10px; }
+
+/* The agents. */
+.panel { position: fixed; inset: calc(var(--bar) + 2px) auto auto var(--gap); max-width: calc(100vw - 2 * var(--gap)); max-height: calc(100dvh - var(--bar) - 18px); margin: 0; padding: 12px; overflow: auto; border: 0; border-radius: 24px; background: var(--sheen), var(--panel); color: var(--text); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--shine), var(--shadow); backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%); opacity: 0; transform: translateY(-8px); transition: opacity 160ms var(--fade), transform 180ms var(--enter), display 180ms allow-discrete, overlay 180ms allow-discrete; }
+.panel:popover-open { opacity: 1; transform: none; transition-duration: 220ms, 260ms, 260ms, 260ms; }
+@starting-style { .panel:popover-open { opacity: 0; transform: translateY(-8px); } }
+#agents { width: 300px; }
+[data-agent] { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px 0 8px; border-radius: 14px; text-align: start; }
+[data-agent] img { width: 32px; height: 32px; }
+[data-agent] strong { font-weight: 600; }
+[data-agent] span { overflow: hidden; opacity: 0.65; white-space: nowrap; text-overflow: ellipsis; }
+[data-agent][aria-current='true'] { background: var(--picked); color: var(--picked-text); }
+/* The screens. shell.ts gives them their size, so both always fit. */
+#stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0; min-height: 0; margin: 0 var(--gap) var(--gap); }
+#screen { position: relative; flex: none; overflow: hidden; border-radius: 20px; background: var(--frame); box-shadow: 0 0 0 1px var(--line); }
+#screen.is-phone { border-radius: calc(36px * var(--scale, 1)); }
+#screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--frame); }
+
+@media (hover: hover) {
+  .picker:hover, .round:hover { background-color: var(--glass-hover); }
+  .switch label:not(:has(:checked)):hover { color: var(--text); }
+  [data-agent]:not([aria-current='true']):hover { background: var(--glass-hover); }
+}
+@media (max-width: 1100px) {
+  :root { --bar: 112px; }
+  #controls { grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
+  .tools { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  :root { --gap: 8px; }
+  #controls { grid-template-columns: minmax(0, 1fr); }
+  .where, .tools { justify-content: space-between; }
+  [data-switch='device'] { display: none; }
+  .tools { gap: 4px; }
+  .tools .switch label { padding: 0 9px; font-size: 13px; }
+  #stage { margin: 0; }
+  #screen { border-radius: 20px 20px 0 0; }
+}
+/* A phone: one row, so the chat keeps the height it has in the app. The chat itself shows the name. */
+@media (max-width: 480px) {
+  :root { --bar: 52px; }
+  #controls { display: flex; justify-content: space-between; gap: 6px; }
+  .tools { flex: 1; gap: 6px; }
+  .tools .switch:first-child { margin-inline-end: auto; }
+  .hops, #again, .switch i { display: none; }
+  .picker { gap: 6px; padding-inline-end: 10px; }
+  #agent-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [name='visit'] + span { text-transform: capitalize; }
+}
+@media (max-width: 350px) { #theme-toggle { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .switch .pill, .picker svg, .picker, .round { transition: none; }
+  .panel, .panel:popover-open { transform: none; }
+}
+
+/* This prototype is a phone only. On a real phone it is the whole screen, as in the app. */
+:root { --bar: 64px; }
+#controls { display: flex; justify-content: space-between; }
+@media (max-width: 600px), (max-height: 500px) {
+  body { display: block; background: var(--frame); }
+  #controls { display: none; }
+  #stage { height: 100dvh; margin: 0; }
+  #screen { border-radius: 0; box-shadow: none; }
+}

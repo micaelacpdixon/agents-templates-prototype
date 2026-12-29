@@ -1,0 +1,1 @@
+import{g as e,a as i,b as n}from"./index-C7fVskH3.js";import"./app-CK8hRF65.js";import"./base-BjKfh5Hg.js";import"./icons-4VrcnKLo.js";import"./index-COGAKtdN.js";import"./index-CnsIuCZ2.js";var r=function(a,t){return e("".concat(n(),"/campaign-management/campaigns/").concat(encodeURIComponent(a)),{headers:i(t)})},h={fetchCampaign:r};export{h as default,r as fetchCampaign};
